@@ -3279,7 +3279,9 @@ If WORKSPACE is not provided current workspace will be used."
 
 (defun lsp--make-notification (method &optional params)
   "Create notification body for method METHOD and parameters PARAMS."
-  (list :jsonrpc "2.0" :method method :params params))
+  (if params
+      (list :jsonrpc "2.0" :method method :params params)
+    (list :jsonrpc "2.0" :method method)))
 
 (defalias 'lsp--make-request 'lsp--make-notification)
 (defalias 'lsp-make-request 'lsp--make-notification)
@@ -3551,7 +3553,9 @@ CANCEL-HANDLER will be called in case the request is being canceled.
 If NO-MERGE is non-nil, don't merge the results but return alist
 workspace->result.
 CANCEL-TOKEN is the token that can be used to cancel request."
-  (lsp--send-request-async `(:jsonrpc "2.0" :method ,method :params ,params)
+  (lsp--send-request-async (if params
+                               `(:jsonrpc "2.0" :method ,method :params ,params)
+                             `(:jsonrpc "2.0" :method ,method))
                            callback mode error-handler cancel-handler no-merge cancel-token))
 
 (defun lsp--create-request-cancel (id workspaces hook buf method cancel-callback)
